@@ -23,15 +23,17 @@
 <section class="hero">
 	<div class="container hero-grid">
 		<div class="hero-copy">
-			<img
-				src={seal120}
-				srcset="{seal120} 1x, {seal240} 2x"
-				width="120"
-				height="120"
-				alt="{PUBLIC_SCHOOL_NAME} seal"
-				fetchpriority="high"
-			/>
-			<span class="eyebrow">Now enrolling · New students</span>
+			<span class="sun">
+				<img
+					src={seal120}
+					srcset="{seal120} 1x, {seal240} 2x"
+					width="120"
+					height="120"
+					alt="{PUBLIC_SCHOOL_NAME} seal"
+					fetchpriority="high"
+				/>
+			</span>
+			<p class="open-pill">Now enrolling new students</p>
 			<h1>Enroll online at {PUBLIC_SCHOOL_NAME}</h1>
 			<p class="lead">
 				Fill in one short form from your phone or laptop. No need to line up. It takes about 5
@@ -49,6 +51,10 @@
 			</ul>
 		</div>
 	</div>
+	<svg class="hero-edge" viewBox="0 0 1440 64" preserveAspectRatio="none" aria-hidden="true">
+		<path class="sea" d="M0 30C240 12 480 12 720 26s480 26 720 6v32H0Z" />
+		<path class="shore" d="M0 44c240 14 480 16 720 4s480-20 720-4v20H0Z" />
+	</svg>
 </section>
 
 <main>

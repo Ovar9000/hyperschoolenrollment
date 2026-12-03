@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { PUBLIC_SCHOOL_NAME } from '$app/env/public';
 	import CheckIcon from '#lib/components/CheckIcon.svelte';
@@ -21,6 +21,8 @@
 	let values = $state<Record<Field, string>>({ ...empty, mode: 'BLOCK', ...form?.values });
 	let consented = $state(false);
 	let submitting = $state(false);
+	// Flips once the first keystroke is stored, so the student sees their answers are safe.
+	let draftSaved = $state(false);
 
 	let errors = $derived(form?.errors ?? {});
 	let validBirthdate = $derived(/^\d{4}-\d{2}-\d{2}$/.test(values.birthdate));
@@ -43,6 +45,8 @@
 		{ id: 'program', label: 'Program', done: !!values.program && !!values.mode }
 	]);
 	let doneCount = $derived(sections.filter((s) => s.done).length);
+	let allDone = $derived(doneCount === sections.length);
+	let nextUp = $derived(sections.find((s) => !s.done)?.label);
 	let programName = $derived(data.programs.find((p) => p.code === values.program)?.name);
 
 	onMount(() => {
@@ -63,12 +67,23 @@
 				DRAFT_KEY,
 				JSON.stringify({ savedAt: Date.now(), values: $state.snapshot(values) })
 			);
+			draftSaved = true;
 		} catch {
 			// quota exceeded / private mode
 		}
 	}
 
 	const invalid = (field: keyof typeof errors) => (errors[field] ? 'true' : undefined);
+
+	// After a rejected submit, bring the first problem into view. On a phone the error is
+	// usually far above the submit button, so without this the tap looks like it did nothing.
+	async function showFirstError(formEl: HTMLFormElement) {
+		await tick();
+		const el = formEl.querySelector<HTMLElement>('[aria-invalid="true"], .form-error');
+		if (!el) return;
+		el.scrollIntoView({ block: 'center' });
+		el.focus({ preventScroll: true });
+	}
 </script>
 
 <svelte:head>
@@ -106,7 +121,7 @@
 					class="form-stack"
 					method="POST"
 					oninput={saveDraft}
-					use:enhance={() => {
+					use:enhance={({ formElement }) => {
 						submitting = true;
 						return async ({ result, update }) => {
 							if (result.type === 'redirect') {
@@ -118,10 +133,21 @@
 							}
 							await update({ reset: false });
 							submitting = false;
+							if (result.type === 'failure') showFirstError(formElement);
 						};
 					}}
 				>
-					{#if errors.form}<p class="form-error" role="alert">{errors.form}</p>{/if}
+					<div class={['form-progress', allDone && 'complete']} aria-hidden="true">
+						<p>
+							<strong
+								>{allDone ? 'Ready to submit' : `${doneCount} of ${sections.length} done`}</strong
+							>
+							<span>{allDone ? '' : `Next: ${nextUp}`}</span>
+						</p>
+						<div class="meter" data-step={doneCount}><span></span></div>
+					</div>
+
+					{#if errors.form}<p class="form-error" role="alert" tabindex="-1">{errors.form}</p>{/if}
 
 					<section class="form-section" aria-labelledby="s-consent">
 						<header>
@@ -349,11 +375,24 @@
 					</section>
 
 					<div class="submit-row mobile-only">
-						<progress max={sections.length} value={doneCount}
-							>{doneCount} of {sections.length}</progress
+						<div
+							class="meter"
+							data-step={doneCount}
+							role="progressbar"
+							aria-label="Sections complete"
+							aria-valuemin={0}
+							aria-valuemax={sections.length}
+							aria-valuenow={doneCount}
 						>
-						<p>{doneCount} of {sections.length} sections complete</p>
-						<button class="btn" disabled={submitting}>
+							<span></span>
+						</div>
+						<p>
+							{doneCount} of {sections.length} sections complete
+							{#if draftSaved}· <span class="saved"
+									><CheckIcon size={12} />Saved on this device</span
+								>{/if}
+						</p>
+						<button class="btn" disabled={submitting} aria-busy={submitting}>
 							{submitting ? 'Submitting…' : 'Submit enrollment'}
 						</button>
 					</div>
@@ -386,10 +425,15 @@
 							</li>
 						{/each}
 					</ul>
-					<button class="btn" form="enroll-form" disabled={submitting}>
+					<div class="meter" data-step={doneCount} aria-hidden="true"><span></span></div>
+					<p class="hint">{doneCount} of {sections.length} sections complete</p>
+					<button class="btn" form="enroll-form" disabled={submitting} aria-busy={submitting}>
 						{submitting ? 'Submitting…' : 'Submit enrollment'}
 					</button>
-					<p class="hint">Your answers are saved on this device until you submit.</p>
+					<p class="hint">
+						{#if draftSaved}<span class="saved"><CheckIcon size={12} />Draft saved.</span>{/if}
+						Your answers stay on this device until you submit.
+					</p>
 				</aside>
 			</div>
 		{/if}

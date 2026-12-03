@@ -57,7 +57,7 @@ Then sign in at http://localhost:5173/staff.
 | `npm run verify`      | **Run before every commit:** type-check + Svelte 5 guard + build + budget |
 | `npm run check`       | `svelte-check` + `scripts/guard-svelte5.mjs` (bans Svelte 4 / Kit 2 code) |
 | `npm run budget`      | Boots the build and measures real per-route JS/CSS                        |
-| `npm run test:e2e`    | Full enrollment lifecycle over HTTP on a throwaway database (30 checks)   |
+| `npm run test:e2e`    | Full enrollment lifecycle over HTTP on a throwaway database (35 checks)   |
 | `npm run db:generate` | Create a migration after editing `src/lib/server/db/schema/*.ts`          |
 | `npm run db:migrate`  | Apply migrations without starting the server (FK-safe runner)             |
 | `npm run db:seed`     | Demo term, subjects, curricula, sections, classes (idempotent)            |
@@ -85,6 +85,10 @@ Then sign in at http://localhost:5173/staff.
    - on-campus Wi-Fi: router split-DNS `enroll.college.edu.ph → 192.168.x.x` → Caddy
 5. Back up `data/` off-site with **restic** (encrypted by default) or Litestream to R2.
 
+**Cloud pilot / staging:** a `Dockerfile` and `railway.json` are included for Railway. See
+[docs/deploy-railway.md](docs/deploy-railway.md) (volume at `/app/data`, one replica, seeding via
+`railway ssh`).
+
 `node build` expects HTTPS in front (form CSRF checks compare against an `https://` origin). For
 plain-HTTP testing on your laptop, use `npm run dev` or `npm run preview`.
 
@@ -102,12 +106,14 @@ See [docs/scope.md](docs/scope.md) for the full phase plan.
   documents, issues the assessment (RA 10931 FHE rules); Cashier records the OR (or confirms ₱0)
   → OFFICIAL with a student number; cancel releases seats. Every step is race-safe, evented and
   audit-logged.
-- `npm run test:e2e`: 30 lifecycle checks over real HTTP, including a 3-way payment race.
+- `npm run test:e2e`: 35 lifecycle checks over real HTTP, including a 3-way payment race and the
+  per-address throttles.
 
 **Next (Phase 2):** class offerings management screens (sections, schedules, rooms, faculty load,
 fee schedule), irregular students picking subjects with clash/prerequisite/unit checks, CHED
 Enrollment List export, Admin screens for staff accounts.
 
-**Known limits:** client IPs in the audit log show `127.0.0.1` for Cloudflare Tunnel traffic until
-Caddy is configured to trust `CF-Connecting-IP`. Dev-only tooling (drizzle-kit) has `npm audit`
+**Known limits:** client IPs (audit log and the per-IP sign-in, status and enrollment throttles)
+depend on Caddy passing `X-Real-IP` from `CF-Connecting-IP`, as in `deploy/Caddyfile`; with an older
+Caddyfile every Tunnel visitor is `127.0.0.1` and the throttles act campus-wide. Dev-only tooling (drizzle-kit) has `npm audit`
 advisories that don't ship to production. Staff management is console-only until the Admin screens.

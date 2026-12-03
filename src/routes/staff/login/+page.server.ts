@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { user } from '#lib/server/db/schema/index.ts';
 import { verifyAgainstDummy, verifyPassword } from '#lib/server/auth/password.ts';
-import { clearFailures, isLockedOut, recordFailure } from '#lib/server/auth/rate-limit.ts';
+import { loginPerAccount, loginPerAddress } from '#lib/server/auth/rate-limit.ts';
 import { createSession, setSessionCookie } from '#lib/server/auth/session.ts';
 import { audit } from '#lib/server/events.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -27,7 +27,7 @@ export const actions = {
 		const ip = getClientAddress();
 		const throttleKey = `${ip}|${username}`;
 
-		if (isLockedOut(throttleKey)) {
+		if (loginPerAddress.isLimited(ip) || loginPerAccount.isLimited(throttleKey)) {
 			return fail(429, { username, error: 'Too many attempts. Wait 15 minutes and try again.' });
 		}
 
@@ -40,11 +40,12 @@ export const actions = {
 				: await verifyAgainstDummy(password);
 
 		if (!ok || !account) {
-			recordFailure(throttleKey);
+			loginPerAccount.hit(throttleKey);
+			loginPerAddress.hit(ip);
 			return fail(400, { username, error: 'Wrong username or password.' });
 		}
 
-		clearFailures(throttleKey);
+		loginPerAccount.clear(throttleKey);
 		const { token, expiresAt } = createSession(account.id);
 		setSessionCookie(cookies, token, expiresAt);
 		db.transaction((tx) => {

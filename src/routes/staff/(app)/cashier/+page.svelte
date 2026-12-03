@@ -49,7 +49,9 @@
 						{#each data.queue as a (a.id)}
 							<tr class={{ selected: sel?.app.id === a.id }}>
 								<td>
-									<a class="row-link" href="?id={a.id}{data.q ? `&q=${data.q}` : ''}"
+									<a
+										class="row-link"
+										href="?id={a.id}{data.q ? `&q=${encodeURIComponent(data.q)}` : ''}"
 										>{a.lastName}, {a.firstName}</a
 									>
 								</td>
@@ -124,14 +126,18 @@
 							<input id="orNumber" name="orNumber" required autocomplete="off" class="mono" />
 						</div>
 						<div class="field">
-							<label for="amount">Amount received (₱)</label>
+							<label for="amount">Amount on the OR (₱)</label>
 							<input
 								id="amount"
 								name="amount"
 								inputmode="decimal"
 								required
+								aria-describedby="amount-hint"
 								value={(due / 100).toFixed(2)}
 							/>
+							<p class="hint" id="amount-hint">
+								Must equal the amount due. Give change for anything over.
+							</p>
 						</div>
 						<div class="field">
 							<label for="method">Paid through</label>
@@ -143,8 +149,12 @@
 						</div>
 					{/if}
 					<div class="field">
-						<button class="btn-sm primary" disabled={submitting}>
-							{due === 0 ? 'Confirm enrollment' : 'Record payment and enroll'}
+						<button class="btn-sm primary" disabled={submitting} aria-busy={submitting}>
+							{submitting
+								? 'Saving…'
+								: due === 0
+									? 'Confirm enrollment'
+									: 'Record payment and enroll'}
 						</button>
 					</div>
 				</form>

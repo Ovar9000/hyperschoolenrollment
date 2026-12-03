@@ -9,6 +9,7 @@ import {
 	program,
 	term
 } from '#lib/server/db/schema/index.ts';
+import { enrollPerAddress } from '#lib/server/auth/rate-limit.ts';
 import { enrollInFirstOpenBlock } from '#lib/server/enrollment/reserve-seat.ts';
 import { audit, emitEvent } from '#lib/server/events.ts';
 import { refCode, uuidv7 } from '#lib/server/id.ts';
@@ -68,6 +69,15 @@ export const actions = {
 
 		if (Object.keys(errors).length > 0 || !t || !mobile) {
 			return fail(400, { values, errors });
+		}
+
+		// Block applications take seats immediately, so cap how many one address can file.
+		const ip = getClientAddress();
+		if (enrollPerAddress.isLimited(ip)) {
+			const errors: FormErrors = {
+				form: 'Too many applications were sent from this network in the last hour. Your answers are saved on this device: try again later, or visit the Registrar.'
+			};
+			return fail(429, { values, errors });
 		}
 
 		const mode = values.mode as 'BLOCK' | 'IRREGULAR';
@@ -139,7 +149,7 @@ export const actions = {
 						action: 'CREATE',
 						entity: 'core_person',
 						entityId: personId,
-						ip: getClientAddress()
+						ip
 					});
 					emitEvent(tx, 'core.person.registered.v1', personId, { personId });
 					emitEvent(tx, 'enrollment.application.submitted.v1', applicationId, {
@@ -164,6 +174,7 @@ export const actions = {
 			throw e;
 		}
 
+		enrollPerAddress.hit(ip);
 		redirect(303, `/enroll/done?ref=${ref}`);
 	}
 } satisfies Actions;

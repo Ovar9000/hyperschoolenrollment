@@ -2,7 +2,7 @@ import { fail } from '@sveltejs/kit';
 import { and, eq } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { application, person, personIdentifier } from '#lib/server/db/schema/index.ts';
-import { clearFailures, isLockedOut, recordFailure } from '#lib/server/auth/rate-limit.ts';
+import { statusLookup } from '#lib/server/auth/rate-limit.ts';
 import { loadRegistration } from '#lib/server/enrollment/cor.ts';
 import { audit } from '#lib/server/events.ts';
 import { isLrn } from '#lib/validation.ts';
@@ -26,7 +26,7 @@ export const actions = {
 		const ip = getClientAddress();
 		const key = `status|${ip}`;
 
-		if (isLockedOut(key)) {
+		if (statusLookup.isLimited(key)) {
 			return fail(429, { values, error: 'Too many tries. Wait 15 minutes and try again.' });
 		}
 		if (!/^[0-9A-Z]{8}$/.test(ref) || !isLrn(lrn) || !/^\d{4}-\d{2}-\d{2}$/.test(birthdate)) {
@@ -49,13 +49,13 @@ export const actions = {
 			.get();
 
 		if (!match) {
-			recordFailure(key);
+			statusLookup.hit(key);
 			return fail(404, {
 				values,
 				error: "We couldn't find an application with those details. Check them and try again."
 			});
 		}
-		clearFailures(key);
+		statusLookup.clear(key);
 
 		const reg = loadRegistration(match.id)!;
 		db.transaction((tx) =>
