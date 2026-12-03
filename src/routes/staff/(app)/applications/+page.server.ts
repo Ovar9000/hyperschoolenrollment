@@ -15,7 +15,8 @@ const PAGE_SIZE = 50;
 type Status = (typeof APPLICATION_STATUSES)[number];
 
 export const load: PageServerLoad = ({ locals, url }) => {
-	requireStaff(locals, 'REGISTRAR', 'DEAN', 'CASHIER');
+	// Same roles as the detail page, so every row a user sees is one they can open.
+	requireStaff(locals, 'REGISTRAR', 'DEAN');
 	const t = pickTerm(url.searchParams.get('term'));
 	const terms = allTerms();
 	const filters = {

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { pending } from '#lib/pending.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -19,7 +20,7 @@
 </div>
 
 <div class="panel narrow">
-	<form method="POST" use:enhance>
+	<form method="POST" use:enhance={pending}>
 		{#if form?.error}<p class="form-error" role="alert">{form.error}</p>{/if}
 		<div class="field">
 			<label for="current">Current password</label>

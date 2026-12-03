@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { pending } from '#lib/pending.ts';
 	import { STATUS_LABELS, formatDateTime, formatPeso, fullName } from '#lib/format.ts';
 	import { FHE_OPTIONS, REQUIREMENTS } from '#lib/enrollment.ts';
 	import { formatMeetings } from '#lib/schedule.ts';
@@ -81,7 +82,7 @@
 			{#if app.status === 'SUBMITTED'}
 				<p>Check the student's details, then accept the application.</p>
 				{#if data.canEdit}
-					<form method="POST" action="?/accept" use:enhance>
+					<form method="POST" action="?/accept" use:enhance={pending}>
 						<button class="btn-sm primary">Accept as provisional</button>
 					</form>
 				{/if}
@@ -102,7 +103,7 @@
 							{/each}
 						</tbody>
 					</table>
-					<form method="POST" action="?/assess" use:enhance class="fhe-form">
+					<form method="POST" action="?/assess" use:enhance={pending} class="fhe-form">
 						<fieldset>
 							<legend>FHE status</legend>
 							{#each data.preview as p, i (p.value)}
@@ -129,7 +130,7 @@
 				</dl>
 				<p class="muted">Waiting for the student to settle at the Cashier.</p>
 				{#if data.canEdit}
-					<form method="POST" action="?/revert" use:enhance>
+					<form method="POST" action="?/revert" use:enhance={pending}>
 						<button class="btn-sm">Undo assessment</button>
 					</form>
 				{/if}
@@ -163,7 +164,7 @@
 					units
 				</h2>
 				{#if editable}
-					<form method="POST" action="?/section" use:enhance class="inline-form">
+					<form method="POST" action="?/section" use:enhance={pending} class="inline-form">
 						<label class="sr-only" for="sectionId">Section</label>
 						<select id="sectionId" name="sectionId" required>
 							<option value="">Choose section…</option>
@@ -237,10 +238,10 @@
 							</span>
 						</div>
 						{#if data.canEdit && app.status !== 'CANCELLED'}
-							<form method="POST" action="?/requirement" use:enhance>
+							<form method="POST" action="?/requirement" use:enhance={pending}>
 								<input type="hidden" name="kind" value={r.kind} />
 								<input type="hidden" name="received" value={r.receivedAt ? 'no' : 'yes'} />
-								<button class="btn-sm">{r.receivedAt ? 'Undo' : 'Received'}</button>
+								<button class="btn-sm">{r.receivedAt ? 'Undo' : 'Mark received'}</button>
 							</form>
 						{/if}
 					</li>
@@ -307,7 +308,7 @@
 		{#if data.canEdit && app.status !== 'OFFICIAL' && app.status !== 'CANCELLED'}
 			<details class="panel danger-zone">
 				<summary>Cancel this application</summary>
-				<form method="POST" action="?/cancel" use:enhance>
+				<form method="POST" action="?/cancel" use:enhance={pending}>
 					<div class="field">
 						<label for="reason">Reason</label>
 						<input

@@ -171,6 +171,16 @@ try {
 		'cashier cannot open Registrar pages',
 		(await cashier(appUrl(a.id), { accept: 'text/html' })).status === 403
 	);
+	check(
+		'cashier cannot list applications either (no dead-end links)',
+		(await cashier('/staff/applications', { accept: 'text/html' })).status === 403
+	);
+	const cashierHome = (await cashier('/staff', { accept: 'text/html' })).text;
+	check(
+		'cashier dashboard shows counts but no applicant names',
+		cashierHome.includes('Open cashier queue') && !cashierHome.includes('S001'),
+		cashierHome.slice(0, 80)
+	);
 
 	let r = result(await registrar(`${appUrl(a.id)}?/accept`, { form: {} }));
 	check('accept → PROVISIONAL', r.type === 'success');
@@ -212,6 +222,16 @@ try {
 		})
 	);
 	check('underpayment is refused', r.type === 'failure');
+	r = result(
+		await cashier(`/staff/cashier?/pay`, {
+			form: { id: a.id, orNumber: 'OR-1001', amount: '500.00', method: 'CASH' }
+		})
+	);
+	check(
+		'overpayment / typo is refused (OR must equal amount due)',
+		r.type === 'failure' &&
+			!db.prepare('SELECT 1 FROM fin_payment WHERE application_id = ?').get(a.id)
+	);
 	r = result(
 		await cashier(`/staff/cashier?/pay`, {
 			form: { id: a.id, orNumber: 'OR-1001', amount: '50.00', method: 'CASH' }
@@ -313,6 +333,58 @@ try {
 		await student('/status', { form: { ref: a.ref, lrn: '900000000001', birthdate: '2005-02-04' } })
 	);
 	check('wrong birthdate reveals nothing', r.type === 'failure' && !r.data.includes('Tester'));
+
+	// --- Throttles: one address can't flood sections or brute-force sign-in ----------------
+	// 4 applications so far from this address; the limit is 10 per hour.
+	const appsBefore = db.prepare('SELECT count(*) n FROM enr_application').get().n;
+	let accepted = 0;
+	let blocked = null;
+	for (let i = 0; i < 12 && !blocked; i++) {
+		const lrn = `9100000000${String(i).padStart(2, '0')}`;
+		const res = await student('/enroll', {
+			accept: 'text/html',
+			form: {
+				consent: 'yes',
+				lrn,
+				last_name: 'Flood',
+				first_name: 'Test',
+				sex: 'M',
+				birthdate: '2005-02-03',
+				mobile: '09170000000',
+				program: 'BSIT',
+				mode: 'IRREGULAR'
+			}
+		});
+		if (res.status === 303) accepted++;
+		else blocked = res.status;
+	}
+	check(
+		'11th application from one address in an hour is refused',
+		accepted === 6 &&
+			blocked === 429 &&
+			db.prepare('SELECT count(*) n FROM enr_application').get().n === appsBefore + 6,
+		`accepted ${accepted}, blocked ${blocked}`
+	);
+
+	const intruder = client();
+	let attempts = 0;
+	let lockStatus = 0;
+	while (attempts < 40) {
+		attempts++;
+		const res = await intruder('/staff/login', {
+			accept: 'text/html',
+			form: { username: `nobody${attempts}`, password: 'wrong-password-123' }
+		});
+		if (res.status === 429) {
+			lockStatus = 429;
+			break;
+		}
+	}
+	check(
+		'cycling usernames still hits the per-address sign-in limit',
+		lockStatus === 429 && attempts === 31,
+		`status ${lockStatus} after ${attempts}`
+	);
 
 	// --- Invariants -------------------------------------------------------------------------
 	const sectionDrift = db

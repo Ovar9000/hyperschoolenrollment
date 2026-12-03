@@ -60,7 +60,9 @@
 				/>
 			</div>
 			<div class="field">
-				<button class="btn" disabled={submitting}>{submitting ? 'Signing in…' : 'Sign in'}</button>
+				<button class="btn" disabled={submitting} aria-busy={submitting}
+					>{submitting ? 'Signing in…' : 'Sign in'}</button
+				>
 			</div>
 		</form>
 	</div>

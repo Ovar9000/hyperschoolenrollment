@@ -88,7 +88,7 @@
 					/>
 				</div>
 				<div class="field">
-					<button class="btn" disabled={submitting}
+					<button class="btn" disabled={submitting} aria-busy={submitting}
 						>{submitting ? 'Checking…' : 'Check status'}</button
 					>
 				</div>

@@ -24,6 +24,7 @@ import {
 	section,
 	subject
 } from '../db/schema/index.ts';
+import { formatPeso } from '../../format.ts';
 import { audit, emitEvent } from '../events.ts';
 import { admitStudent } from '../records/student.ts';
 import { releaseSeats, tryEnrollInSection } from './reserve-seat.ts';
@@ -262,8 +263,12 @@ export function makeOfficial(
 
 	if (a.netDueCentavos > 0) {
 		if (!pay) throw new WorkflowError('Enter the OR number and amount received.');
-		if (pay.amountCentavos < a.netDueCentavos) {
-			throw new WorkflowError('The amount received is less than the amount due.');
+		// The OR is issued for exactly the amount due: no partial payments, and change for anything
+		// over is given back, not recorded. A typo (₱48,500 for ₱4,850) can't slip through.
+		if (pay.amountCentavos !== a.netDueCentavos) {
+			throw new WorkflowError(
+				`The OR amount must be exactly ${formatPeso(a.netDueCentavos)}, the amount due. Give change for anything over.`
+			);
 		}
 		const duplicate = tx
 			.select({ id: payment.id })

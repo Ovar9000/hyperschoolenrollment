@@ -2,32 +2,56 @@
  * Global styles: one cached file shared by every page. Mobile-first: base rules target phones,
  * then widen at 40rem (large phones / tablets) and 64rem (laptops).
  * System fonts only (zero font downloads). No inline style attributes: CSP forbids them.
- * Brand colours are sampled from the college seal.
+ * Palette and motif come from the college seal: a sunrise over the sea and green hills of
+ * San Pascual, Masbate.
+ *   forest  the seal's outer ring: header, hero and staff sidebar bands
+ *   brand   field green: links, progress, "done" states
+ *   gold    the sunrise: every primary action (gold = do this, green = done)
+ *   teal    the sea: information (term, status)
  */
 
 :root {
-	--brand: #066a14;
-	--brand-strong: #04500f;
-	--brand-soft: #e7f3e8;
-	--on-brand: #ffffff;
-	--gold: #f2c318;
-	--gold-soft: #fdf5d6;
-	--gold-ink: #6b5200;
-	--teal: #0c8f97;
-	--teal-soft: #e2f3f4;
+	--forest: #0b3d26;
+	--forest-2: #0f4c30;
+	--on-forest: #ffffff;
+	--on-forest-muted: #b9d3c3;
 
-	--ink: #17211a;
-	--muted: #59665e;
-	--line: #dbe3dc;
-	--line-strong: #b9c6bc;
-	--page: #f4f7f3;
+	--brand: #0a7a3d;
+	--brand-strong: #075f2f;
+	--brand-soft: #e2f1e7;
+	--on-brand: #ffffff;
+	--gold: #f5b21a;
+	--gold-edge: #b8800a;
+	--on-gold: #0b3d26;
+	--gold-soft: #fff3cf;
+	--gold-ink: #6b4a00;
+	--teal: #0b7f8a;
+	--teal-soft: #dff1f2;
+
+	--ink: #10241a;
+	--muted: #4e6357;
+	--line: #d6e2da;
+	--line-strong: #b3c6ba;
+	--page: #eef4f0;
 	--card: #ffffff;
 	--danger: #b3261e;
 	--danger-soft: #fdecea;
 
-	--radius: 12px;
+	--serif:
+		'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', Georgia, 'Noto Serif',
+		'Droid Serif', serif;
+
+	--radius: 14px;
 	--radius-sm: 8px;
-	--shadow: 0 1px 2px rgb(16 40 20 / 6%), 0 4px 16px rgb(16 40 20 / 6%);
+	--shadow: 0 1px 2px rgb(11 61 38 / 6%), 0 6px 20px rgb(11 61 38 / 7%);
+	--ring: 0 0 0 4px rgb(10 122 61 / 18%);
+	--ring-danger: 0 0 0 4px rgb(179 38 30 / 16%);
+
+	/* Motion: short and calm. All of it is CSS (zero JS) and it switches off for reduced motion. */
+	--ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+	--ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+	--fast: 0.15s;
+	--base: 0.28s;
 
 	color-scheme: light dark;
 	font-family:
@@ -46,25 +70,33 @@
 
 @media (prefers-color-scheme: dark) {
 	:root {
-		--brand: #5cc46c;
-		--brand-strong: #7dd48a;
-		--brand-soft: #13301a;
-		--on-brand: #07210c;
-		--gold: #f2c318;
-		--gold-soft: #33290a;
-		--gold-ink: #f5d76a;
-		--teal: #4fc3c9;
-		--teal-soft: #0f2c2e;
+		--forest: #0a2a1b;
+		--forest-2: #0e3523;
+		--on-forest-muted: #9fbcaa;
 
-		--ink: #e6ece7;
-		--muted: #a2ada5;
-		--line: #28322b;
-		--line-strong: #3b483f;
-		--page: #0e1310;
-		--card: #161d18;
+		--brand: #57c785;
+		--brand-strong: #7bd6a0;
+		--brand-soft: #123222;
+		--on-brand: #06200f;
+		--gold: #f5b21a;
+		--gold-edge: #a36f00;
+		--on-gold: #0b2a1b;
+		--gold-soft: #33280b;
+		--gold-ink: #f7d47a;
+		--teal: #4cc4cc;
+		--teal-soft: #0d2c2e;
+
+		--ink: #e4eee7;
+		--muted: #9fb2a6;
+		--line: #213a2c;
+		--line-strong: #33503f;
+		--page: #08160f;
+		--card: #0f2219;
 		--danger: #ffb4ab;
 		--danger-soft: #3a1512;
 		--shadow: none;
+		--ring: 0 0 0 4px rgb(92 196 108 / 22%);
+		--ring-danger: 0 0 0 4px rgb(255 180 171 / 18%);
 	}
 }
 
@@ -104,9 +136,17 @@ h3 {
 	color: var(--ink);
 }
 
+/* Serif headings give the college voice; body text stays sans for small screens. */
+h1,
+h2 {
+	font-family: var(--serif);
+	font-weight: 700;
+}
+
 h1 {
-	font-size: clamp(1.625rem, 1.2rem + 2vw, 2.5rem);
+	font-size: clamp(1.75rem, 1.25rem + 2.2vw, 2.75rem);
 	letter-spacing: -0.01em;
+	text-wrap: balance;
 }
 
 h2 {
@@ -122,7 +162,7 @@ p {
 }
 
 :focus-visible {
-	outline: 3px solid var(--gold);
+	outline: 3px solid var(--teal);
 	outline-offset: 2px;
 }
 
@@ -143,9 +183,8 @@ p {
 /* ---------- Header & footer ---------- */
 
 .site-header {
-	background: var(--card);
-	border-top: 4px solid var(--brand);
-	border-bottom: 1px solid var(--line);
+	background: var(--forest);
+	color: var(--on-forest);
 }
 
 .site-header .container {
@@ -160,7 +199,7 @@ p {
 	display: flex;
 	align-items: center;
 	gap: 0.75rem;
-	color: var(--ink);
+	color: var(--on-forest);
 	text-decoration: none;
 	min-width: 0;
 }
@@ -175,10 +214,18 @@ p {
 	line-height: 1.2;
 }
 
+.brand strong {
+	font-family: var(--serif);
+}
+
 .brand span {
 	display: block;
 	font-size: 0.8125rem;
-	color: var(--muted);
+	color: var(--on-forest-muted);
+}
+
+.site-header :focus-visible {
+	outline-color: var(--gold);
 }
 
 .site-nav {
@@ -187,18 +234,26 @@ p {
 }
 
 .site-nav a {
+	transition:
+		background-color var(--fast),
+		color var(--fast);
 	padding: 0.5rem 0.75rem;
 	border-radius: var(--radius-sm);
-	color: var(--ink);
+	color: var(--on-forest-muted);
 	text-decoration: none;
 	font-weight: 600;
 	font-size: 0.9375rem;
 }
 
-.site-nav a:hover,
+.site-nav a:hover {
+	color: var(--on-forest);
+	background: rgb(255 255 255 / 8%);
+}
+
 .site-nav a[aria-current='page'] {
-	background: var(--brand-soft);
-	color: var(--brand);
+	color: var(--on-forest);
+	box-shadow: inset 0 -3px 0 var(--gold);
+	border-radius: 0;
 }
 
 .site-footer {
@@ -236,18 +291,33 @@ main {
 	padding: 0.75rem 1.5rem;
 	border: 0;
 	border-radius: var(--radius);
-	background: var(--brand);
-	color: var(--on-brand);
+	background: var(--gold);
+	color: var(--on-gold);
+	box-shadow: inset 0 -4px 0 var(--gold-edge);
 	font: inherit;
-	font-weight: 700;
+	font-weight: 800;
 	font-size: 1.0625rem;
 	text-decoration: none;
 	cursor: pointer;
-	transition: background-color 0.15s;
+	-webkit-tap-highlight-color: transparent;
+	transition:
+		filter var(--fast),
+		transform var(--fast) var(--ease),
+		box-shadow var(--fast) var(--ease);
 }
 
 .btn:hover {
-	background: var(--brand-strong);
+	filter: brightness(1.05);
+}
+
+.btn:focus-visible {
+	outline-color: var(--forest);
+}
+
+/* Tactile press: the gold edge flattens and the button sinks under the thumb. */
+.btn:active:not(:disabled) {
+	transform: translateY(2px);
+	box-shadow: inset 0 -2px 0 var(--gold-edge);
 }
 
 .btn:disabled {
@@ -255,14 +325,136 @@ main {
 	cursor: progress;
 }
 
+/* Busy: a small spinner in front of the label ("Submitting…"). Set aria-busy on the button,
+   or on a form (staff pages) to cover its buttons. */
+.btn[aria-busy='true']::before,
+.btn-sm[aria-busy='true']::before,
+form[aria-busy='true'] .btn-sm::before {
+	content: '';
+	width: 1em;
+	height: 1em;
+	border-radius: 50%;
+	border: 2px solid currentColor;
+	border-right-color: transparent;
+	animation: spin 0.7s linear infinite;
+	flex: none;
+}
+
+.btn[aria-busy='true']:disabled {
+	opacity: 0.85;
+}
+
 .btn-ghost {
 	background: transparent;
 	color: var(--brand);
-	border: 1px solid var(--line-strong);
+	border: 1.5px solid var(--line-strong);
+	box-shadow: none;
 }
 
 .btn-ghost:hover {
 	background: var(--brand-soft);
+	border-color: var(--brand);
+}
+
+.btn-ghost:active:not(:disabled) {
+	box-shadow: none;
+}
+
+/* ---------- Motion primitives ---------- */
+
+@keyframes spin {
+	to {
+		transform: rotate(1turn);
+	}
+}
+
+@keyframes rise {
+	from {
+		opacity: 0;
+		transform: translateY(8px);
+	}
+}
+
+@keyframes pop {
+	0% {
+		transform: scale(0.6);
+	}
+	60% {
+		transform: scale(1.15);
+	}
+	100% {
+		transform: scale(1);
+	}
+}
+
+@keyframes nudge {
+	0%,
+	100% {
+		transform: translateX(0);
+	}
+	25% {
+		transform: translateX(-4px);
+	}
+	75% {
+		transform: translateX(4px);
+	}
+}
+
+@keyframes draw {
+	from {
+		stroke-dashoffset: 24px;
+	}
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+
+@keyframes ping {
+	from {
+		box-shadow: 0 0 0 0 var(--brand);
+		opacity: 0.55;
+	}
+	to {
+		box-shadow: 0 0 0 12px var(--brand);
+		opacity: 0;
+	}
+}
+
+@keyframes slide {
+	from {
+		transform: translateX(-100%);
+	}
+	to {
+		transform: translateX(250%);
+	}
+}
+
+@keyframes appear {
+	from {
+		opacity: 0;
+	}
+}
+
+/* Thin gold bar at the very top while a client-side navigation loads. It waits 150 ms so fast
+   pages never flash it. */
+.nav-progress {
+	position: fixed;
+	inset: 0 0 auto;
+	z-index: 100;
+	height: 3px;
+	overflow: hidden;
+	pointer-events: none;
+	animation: appear 0.2s 0.15s both;
+}
+
+.nav-progress::before {
+	content: '';
+	position: absolute;
+	inset: 0 auto 0 0;
+	width: 40%;
+	border-radius: 0 3px 3px 0;
+	background: var(--gold);
+	animation: slide 1.1s var(--ease) infinite;
 }
 
 /* ---------- Cards & callouts ---------- */
@@ -294,10 +486,8 @@ main {
 
 .eyebrow {
 	display: inline-block;
-	font-size: 0.8125rem;
+	font-size: 0.875rem;
 	font-weight: 700;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
 	color: var(--teal);
 	margin-bottom: 0.5rem;
 }
@@ -324,10 +514,97 @@ main {
 
 /* ---------- Landing ---------- */
 
+/* The seal's own scene: the college seal rises as the sun over the forest band, rays fan out
+   behind it, and the band ends in a line of sea. Pure CSS + one inline SVG, no image bytes. */
 .hero {
-	background: var(--brand-soft);
-	border-bottom: 1px solid var(--line);
-	padding: 2rem 0;
+	position: relative;
+	overflow: hidden;
+	isolation: isolate;
+	background: var(--forest);
+	color: var(--on-forest);
+	padding: 1.5rem 0 3.5rem;
+}
+
+.hero h1 {
+	color: var(--on-forest);
+}
+
+.hero .card {
+	color: var(--ink);
+}
+
+.sun {
+	position: relative;
+	display: block;
+	width: max-content;
+	margin: 0 auto 1rem;
+}
+
+.sun img {
+	position: relative;
+	display: block;
+	border-radius: 50%;
+	box-shadow: 0 0 0 6px rgb(245 178 26 / 25%);
+	animation: sunrise 0.9s var(--ease) both;
+}
+
+/* Rays: alternating wedges, faded out toward the edges, centred on the seal. */
+.sun::before {
+	content: '';
+	position: absolute;
+	z-index: -1;
+	inset: 50% auto auto 50%;
+	width: 64rem;
+	height: 64rem;
+	translate: -50% -50%;
+	background:
+		radial-gradient(circle, rgb(245 178 26 / 35%) 0 4.5rem, transparent 14rem),
+		repeating-conic-gradient(rgb(245 178 26 / 13%) 0 5deg, transparent 5deg 15deg);
+	mask: radial-gradient(circle, #000 0 8rem, transparent 30rem);
+	animation: rays 1.2s 0.1s var(--ease) both;
+}
+
+@keyframes sunrise {
+	from {
+		opacity: 0;
+		transform: translateY(24px);
+	}
+}
+
+@keyframes rays {
+	from {
+		opacity: 0;
+		rotate: -12deg;
+		scale: 0.7;
+	}
+}
+
+.hero-edge {
+	position: absolute;
+	inset: auto 0 -1px;
+	width: 100%;
+	height: 2.5rem;
+	pointer-events: none;
+}
+
+.hero-edge .sea {
+	fill: var(--teal);
+	opacity: 0.55;
+}
+
+.hero-edge .shore {
+	fill: var(--page);
+}
+
+.open-pill {
+	display: inline-block;
+	margin: 0 0 0.75rem;
+	padding: 0.25rem 0.875rem;
+	border-radius: 999px;
+	background: rgb(245 178 26 / 16%);
+	color: var(--gold);
+	font-size: 0.875rem;
+	font-weight: 700;
 }
 
 .hero-grid {
@@ -339,13 +616,9 @@ main {
 	text-align: center;
 }
 
-.hero-copy img {
-	margin: 0 auto 1rem;
-}
-
 .hero-copy .lead {
 	font-size: 1.0625rem;
-	color: var(--muted);
+	color: var(--on-forest-muted);
 	max-width: 34rem;
 	margin: 0 auto 1.25rem;
 }
@@ -381,9 +654,10 @@ main {
 	border-radius: 50%;
 	display: grid;
 	place-items: center;
+	font-family: var(--serif);
 	font-weight: 700;
-	background: var(--brand);
-	color: var(--on-brand);
+	background: var(--gold);
+	color: var(--on-gold);
 }
 
 .steps h3 {
@@ -465,6 +739,16 @@ main {
 .step-badge.done {
 	background: var(--brand);
 	color: var(--on-brand);
+	animation: pop var(--base) var(--ease-spring);
+}
+
+/* A finished section's border turns faintly green: quiet confirmation while scrolling. */
+.form-section {
+	transition: border-color var(--base);
+}
+
+.form-section:has(.step-badge.done) {
+	border-color: color-mix(in srgb, var(--brand) 40%, var(--line));
 }
 
 .field-grid {
@@ -498,7 +782,9 @@ select {
 	border-radius: var(--radius-sm);
 	background: var(--card);
 	color: var(--ink);
-	transition: border-color 0.15s;
+	transition:
+		border-color var(--fast),
+		box-shadow var(--fast);
 }
 
 input:not([type='checkbox'], [type='radio']):hover,
@@ -508,13 +794,17 @@ select:hover {
 
 input:not([type='checkbox'], [type='radio']):focus-visible,
 select:focus-visible {
-	outline: 3px solid var(--brand-soft);
-	outline-offset: 0;
+	outline: 0;
 	border-color: var(--brand);
+	box-shadow: var(--ring);
 }
 
 [aria-invalid='true'] {
 	border-color: var(--danger) !important;
+}
+
+[aria-invalid='true']:focus-visible {
+	box-shadow: var(--ring-danger);
 }
 
 input[type='checkbox'],
@@ -537,14 +827,27 @@ input[type='radio'] {
 	font-size: 0.875rem;
 	font-weight: 600;
 	margin: 0.375rem 0 0;
+	animation: rise var(--fast) var(--ease) both;
 }
 
+/* Server-side errors slide in and give one small shake so they're noticed. */
 .form-error {
 	background: var(--danger-soft);
 	color: var(--danger);
+	border-left: 4px solid var(--danger);
 	border-radius: var(--radius-sm);
 	padding: 0.75rem 1rem;
 	font-weight: 600;
+	animation:
+		rise var(--fast) var(--ease) both,
+		nudge 0.3s 0.15s var(--ease);
+}
+
+/* Elements we scroll to after a failed submit stop below the sticky progress strip. */
+.field,
+.form-error,
+.form-section {
+	scroll-margin-top: 4.5rem;
 }
 
 fieldset {
@@ -579,13 +882,20 @@ fieldset {
 	border: 1px solid var(--line-strong);
 	border-radius: var(--radius);
 	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
 	transition:
-		border-color 0.15s,
-		background-color 0.15s;
+		border-color var(--fast),
+		background-color var(--fast),
+		box-shadow var(--fast),
+		transform var(--fast) var(--ease);
 }
 
 .choice:hover {
 	border-color: var(--brand);
+}
+
+.choice:active {
+	transform: scale(0.99);
 }
 
 .choice:has(input:checked) {
@@ -610,7 +920,7 @@ fieldset {
 	padding: 0 0.5rem;
 	border-radius: 999px;
 	background: var(--gold);
-	color: #3d2f00;
+	color: var(--on-gold);
 	font-size: 0.75rem;
 	font-weight: 700;
 	vertical-align: 1px;
@@ -677,6 +987,92 @@ fieldset {
 	border-color: var(--brand);
 	background: var(--brand);
 	color: var(--on-brand);
+	animation: pop var(--base) var(--ease-spring);
+}
+
+.progress-list li {
+	transition: color var(--fast);
+}
+
+/* Progress meter: a div instead of <progress> so the fill can glide. The width comes from
+   data-step because inline styles are off limits (CSP). The form has 5 steps. */
+.meter {
+	height: 0.5rem;
+	border-radius: 999px;
+	background: var(--line);
+	overflow: hidden;
+}
+
+.meter > span {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+	background: var(--brand);
+	transform-origin: left;
+	transform: scaleX(0);
+	transition: transform 0.45s var(--ease);
+}
+
+.meter[data-step='1'] > span {
+	transform: scaleX(0.2);
+}
+
+.meter[data-step='2'] > span {
+	transform: scaleX(0.4);
+}
+
+.meter[data-step='3'] > span {
+	transform: scaleX(0.6);
+}
+
+.meter[data-step='4'] > span {
+	transform: scaleX(0.8);
+}
+
+.meter[data-step='5'] > span {
+	transform: scaleX(1);
+}
+
+/* Phones: a slim progress strip that sticks to the top while scrolling the form. */
+.form-progress {
+	position: sticky;
+	top: 0;
+	z-index: 5;
+	display: grid;
+	gap: 0.375rem;
+	margin: 0 -1rem;
+	padding: 0.625rem 1rem;
+	background: var(--page);
+	border-bottom: 1px solid var(--line);
+	font-size: 0.8125rem;
+	color: var(--muted);
+}
+
+.form-progress p {
+	display: flex;
+	justify-content: space-between;
+	gap: 0.5rem;
+	margin: 0;
+}
+
+.form-progress strong {
+	color: var(--ink);
+}
+
+.form-progress.complete strong {
+	color: var(--brand);
+}
+
+/* "Saved on this device": shows the draft is safe without a toast. */
+.saved {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+}
+
+.saved svg {
+	color: var(--brand);
+	animation: pop var(--base) var(--ease-spring);
 }
 
 progress {
@@ -723,6 +1119,7 @@ progress::-moz-progress-bar {
 }
 
 .success-icon {
+	position: relative;
 	width: 4rem;
 	height: 4rem;
 	margin: 0 auto 1rem;
@@ -731,9 +1128,30 @@ progress::-moz-progress-bar {
 	place-items: center;
 	background: var(--brand-soft);
 	color: var(--brand);
+	animation: pop 0.45s var(--ease-spring) both;
+}
+
+/* One soft ring ripples out behind the check, then stops. */
+.success-icon::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	animation: ping 0.9s 0.3s var(--ease) both;
+}
+
+/* Checks draw themselves in as they appear. */
+.step-badge.done path,
+.done .dot path,
+.saved path,
+.success-icon path {
+	stroke-dasharray: 24;
+	/* backwards, not both: once finished the check falls back to fully drawn, never stuck hidden. */
+	animation: draw 0.45s 0.2s var(--ease) backwards;
 }
 
 .ref-box {
+	animation: rise var(--base) 0.35s var(--ease) both;
 	margin: 1.25rem 0;
 	padding: 1rem;
 	border: 2px dashed var(--gold);
@@ -792,7 +1210,11 @@ progress::-moz-progress-bar {
 	}
 
 	.hero {
-		padding: 3.5rem 0;
+		padding: 3.5rem 0 5rem;
+	}
+
+	.hero-edge {
+		height: 4rem;
 	}
 
 	.hero-grid {
@@ -809,7 +1231,7 @@ progress::-moz-progress-bar {
 		align-items: start;
 	}
 
-	.hero-copy img {
+	.hero-copy .sun {
 		margin: 0;
 		grid-row: span 4;
 	}
@@ -834,14 +1256,30 @@ progress::-moz-progress-bar {
 		top: 1.5rem;
 	}
 
-	.submit-row.mobile-only {
+	.submit-row.mobile-only,
+	.form-progress {
 		display: none;
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-	* {
+	.sun::before {
+		rotate: none;
+	}
+
+	*,
+	*::before,
+	*::after {
 		transition: none !important;
+		animation: none !important;
+	}
+
+	/* Without motion the spinner becomes a static ring; the "…" label still says it's busy. */
+	.btn[aria-busy='true']::before,
+	.btn-sm[aria-busy='true']::before,
+	form[aria-busy='true'] .btn-sm::before {
+		border-right-color: currentColor;
+		opacity: 0.5;
 	}
 }
 
@@ -1010,6 +1448,7 @@ progress::-moz-progress-bar {
 	.site-footer,
 	.staff-nav,
 	.no-print,
+	.nav-progress,
 	.print-bar {
 		display: none !important;
 	}
@@ -1044,10 +1483,32 @@ progress::-moz-progress-bar {
 }
 
 .tracker li {
+	position: relative;
 	display: grid;
 	justify-items: center;
 	gap: 0.375rem;
 	text-align: center;
+}
+
+/* Connector line between steps, green up to the current step. */
+.tracker li + li::before {
+	content: '';
+	position: absolute;
+	top: calc(0.5625rem - 1px);
+	right: calc(50% + 0.875rem);
+	width: calc(100% - 1.25rem);
+	height: 2px;
+	border-radius: 2px;
+	background: var(--line-strong);
+}
+
+.tracker li.done + li.done::before {
+	background: var(--brand);
+}
+
+.tracker .dot {
+	position: relative;
+	background: var(--card);
 }
 
 .tracker li.done {
@@ -1057,6 +1518,15 @@ progress::-moz-progress-bar {
 .tracker li.current {
 	font-weight: 700;
 	color: var(--brand);
+}
+
+/* The current step pulses a few times on arrival, then rests. */
+.tracker li.current .dot::after {
+	content: '';
+	position: absolute;
+	inset: -2px;
+	border-radius: 50%;
+	animation: ping 1.6s 0.4s var(--ease) 3;
 }
 
 .callout ul {
